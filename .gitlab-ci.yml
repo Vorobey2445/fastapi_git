@@ -1,0 +1,39 @@
+image: python:3.12
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+stages:
+  - lint
+  - test
+
+before_script:
+  - python -m pip install --upgrade pip
+  - pip install -r requirements-dev.txt
+
+black:
+  stage: lint
+  script:
+    - black --check .
+
+isort:
+  stage: lint
+  script:
+    - isort --check-only .
+
+flake8:
+  stage: lint
+  script:
+    - flake8 .
+
+mypy:
+  stage: lint
+  script:
+    - mypy app
+
+tests:
+  stage: test
+  script:
+    - python -m pytest
